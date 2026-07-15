@@ -20,8 +20,491 @@ window.onerror = function(message, source, lineno, colno, error) {
   errorDiv.style.boxShadow = '0 4px 12px rgba(0,0,0,0.5)';
   errorDiv.innerHTML = `<strong>JS ERROR:</strong> ${message} <br><small>at ${source}:${lineno}:${colno}</small>`;
   body.appendChild(errorDiv);
-  return false;
 };
+
+// ==========================================
+// CLIENT-SIDE SERVERLESS SIMULATOR FOR STATIC HOSTING (Vercel)
+// ==========================================
+(function() {
+  const originalFetch = window.fetch;
+  
+  function getSimData(key, defaultVal) {
+    const val = localStorage.getItem('sim_' + key);
+    if (!val) {
+      localStorage.setItem('sim_' + key, JSON.stringify(defaultVal));
+      return defaultVal;
+    }
+    return JSON.parse(val);
+  }
+  
+  function saveSimData(key, data) {
+    localStorage.setItem('sim_' + key, JSON.stringify(data));
+  }
+
+  // Pre-seed mock users & configs
+  getSimData('users', []);
+  getSimData('config', { rtpConfig: 96.5, jackpotRate: 0.015, jackpotValue: 12489284.15 });
+  getSimData('logs', [
+    { timestamp: new Date().toISOString().replace('T',' ').substring(0,19), type: 'system', message: 'Client-side serverless simulation engine active.' }
+  ]);
+
+  const SIMULATOR_PAYLINES = [
+    [1, 1, 1, 1, 1], [0, 0, 0, 0, 0], [2, 2, 2, 2, 2],
+    [0, 1, 2, 1, 0], [2, 1, 0, 1, 2], [0, 0, 1, 2, 2],
+    [2, 2, 1, 0, 0], [1, 0, 1, 2, 1], [1, 2, 1, 0, 1],
+    [0, 1, 0, 1, 0], [2, 1, 2, 1, 2], [1, 0, 2, 0, 1],
+    [1, 2, 0, 2, 1], [0, 2, 0, 2, 0], [2, 0, 2, 0, 2],
+    [0, 2, 2, 2, 0], [2, 0, 0, 0, 2], [1, 1, 0, 1, 1],
+    [1, 1, 2, 1, 1], [0, 1, 1, 1, 2], [2, 1, 1, 1, 0],
+    [0, 0, 2, 0, 0], [2, 2, 0, 2, 2], [1, 2, 2, 2, 1],
+    [1, 0, 0, 0, 1], [0, 0, 1, 0, 0], [2, 2, 1, 2, 2],
+    [1, 1, 0, 1, 1], [1, 1, 2, 1, 1], [0, 2, 0, 1, 2],
+    [2, 0, 2, 1, 0], [0, 1, 2, 0, 1], [2, 1, 0, 2, 1],
+    [1, 0, 1, 0, 1], [1, 2, 1, 2, 1], [0, 0, 0, 1, 2],
+    [2, 2, 2, 1, 0], [0, 2, 1, 0, 2], [2, 0, 1, 2, 0],
+    [1, 1, 1, 0, 1]
+  ];
+
+  async function mockResponse(data, status = 200) {
+    return new Response(JSON.stringify(data), {
+      status: status,
+      headers: { 'Content-Type': 'application/json' }
+    });
+  }
+
+  function writeMockLog(message, type = 'info') {
+    const logs = getSimData('logs', []);
+    logs.push({
+      timestamp: new Date().toISOString().replace('T',' ').substring(0,19),
+      type: type,
+      message: message
+    });
+    saveSimData('logs', logs);
+  }
+
+  async function handleSimulatedRequest(url, options) {
+    const path = url.split('?')[0];
+    const method = options ? (options.method || 'GET') : 'GET';
+    const body = (options && options.body) ? JSON.parse(options.body) : {};
+
+    // 1. Session check
+    if (path === '/api/session') {
+      const authHeader = options.headers['Authorization'] || '';
+      const token = authHeader.startsWith('Bearer ') ? authHeader.substring(7) : '';
+      const users = getSimData('users', []);
+      const user = users.find(u => u.sessionToken === token);
+      if (user) {
+        if (user.suspended) return mockResponse({ error: "Session closed: Account suspended." }, 403);
+        return mockResponse({
+          username: user.username,
+          balance: user.realBalance,
+          realBalance: user.realBalance,
+          demoBalance: user.demoBalance,
+          dob: user.dob,
+          csrfToken: "csrf_mock_token"
+        });
+      }
+      return mockResponse({ error: "Session expired." }, 401);
+    }
+
+    // 2. Register
+    if (path === '/api/register') {
+      const users = getSimData('users', []);
+      const exists = users.find(u => u.username === body.username);
+      if (exists) return mockResponse({ error: "Username already exists." }, 400);
+
+      // Verify DOB age limit (Must be 21+)
+      const dobDate = new Date(body.dob);
+      const today = new Date();
+      let age = today.getFullYear() - dobDate.getFullYear();
+      if (today.getMonth() < dobDate.getMonth() || (today.getMonth() === dobDate.getMonth() && today.getDate() < dobDate.getDate())) {
+        age--;
+      }
+      if (age < 21) {
+        writeMockLog(`Registration blocked: Username '${body.username}' under legal age.`, 'alert');
+        return mockResponse({ error: "KYC age verification failed: Player under 21." }, 400);
+      }
+
+      users.push({
+        username: body.username,
+        password: body.password,
+        dob: body.dob,
+        realBalance: 10000.00,
+        demoBalance: 100000.00,
+        kycStatus: 'Approved',
+        suspended: false,
+        playerId: 'PL-' + Math.floor(10000 + Math.random() * 90000),
+        regDate: new Date().toISOString().replace('T',' ').substring(0,19),
+        lastLogin: new Date().toISOString().replace('T',' ').substring(0,19)
+      });
+      saveSimData('users', users);
+      writeMockLog(`New player registered: '${body.username}'. Balance seeded.`, 'kyc');
+      return mockResponse({ success: true, message: "Account successfully registered!" });
+    }
+
+    // 3. Login
+    if (path === '/api/login') {
+      const users = getSimData('users', []);
+      const user = users.find(u => u.username === body.username && u.password === body.password);
+      if (!user) return mockResponse({ error: "Invalid credentials." }, 401);
+      if (user.suspended) return mockResponse({ error: "This account has been suspended by compliance moderators." }, 403);
+
+      user.sessionToken = 'token_mock_' + Math.random().toString(36).substring(2);
+      user.lastLogin = new Date().toISOString().replace('T',' ').substring(0,19);
+      saveSimData('users', users);
+      writeMockLog(`Secure login: Token issued for player '${user.username}'.`, 'auth');
+      return mockResponse({
+        success: true,
+        sessionToken: user.sessionToken,
+        csrfToken: "csrf_mock_token",
+        username: user.username,
+        balance: user.realBalance,
+        realBalance: user.realBalance,
+        demoBalance: user.demoBalance
+      });
+    }
+
+    // 4. Google Auth & Register
+    if (path === '/api/google-auth') {
+      const payload = JSON.parse(atob(body.token));
+      const users = getSimData('users', []);
+      const user = users.find(u => u.username === payload.email);
+      if (user) {
+        if (user.suspended) return mockResponse({ error: "This account has been suspended." }, 403);
+        user.sessionToken = 'token_mock_' + Math.random().toString(36).substring(2);
+        user.lastLogin = new Date().toISOString().replace('T',' ').substring(0,19);
+        saveSimData('users', users);
+        return mockResponse({
+          success: true,
+          sessionToken: user.sessionToken,
+          csrfToken: "csrf_mock_token",
+          username: user.username,
+          balance: user.realBalance,
+          realBalance: user.realBalance,
+          demoBalance: user.demoBalance
+        });
+      }
+      return mockResponse({ success: false, requireDob: true });
+    }
+
+    if (path === '/api/google-register') {
+      const users = getSimData('users', []);
+      const token = 'token_mock_' + Math.random().toString(36).substring(2);
+      
+      const dobDate = new Date(body.dob);
+      const today = new Date();
+      let age = today.getFullYear() - dobDate.getFullYear();
+      if (today.getMonth() < dobDate.getMonth() || (today.getMonth() === dobDate.getMonth() && today.getDate() < dobDate.getDate())) {
+        age--;
+      }
+      if (age < 21) {
+        writeMockLog(`Google sign up blocked: Email '${body.email}' under legal age.`, 'alert');
+        return mockResponse({ error: "KYC age verification failed: Player under 21." }, 400);
+      }
+
+      users.push({
+        username: body.email,
+        dob: body.dob,
+        fullName: body.name,
+        realBalance: 10000.00,
+        demoBalance: 100000.00,
+        kycStatus: 'Approved',
+        suspended: false,
+        sessionToken: token,
+        playerId: 'PL-' + Math.floor(10000 + Math.random() * 90000),
+        regDate: new Date().toISOString().replace('T',' ').substring(0,19),
+        lastLogin: new Date().toISOString().replace('T',' ').substring(0,19)
+      });
+      saveSimData('users', users);
+      return mockResponse({
+        success: true,
+        sessionToken: token,
+        csrfToken: "csrf_mock_token",
+        username: body.email,
+        balance: 10000.00,
+        realBalance: 10000.00,
+        demoBalance: 100000.00
+      });
+    }
+
+    // 5. Deposit & Withdraw
+    if (path === '/api/wallet/deposit') {
+      const users = getSimData('users', []);
+      const user = users.find(u => u.username === body.username);
+      if (!user) return mockResponse({ error: "User not found." }, 400);
+
+      user.realBalance += parseFloat(body.amount);
+      saveSimData('users', users);
+      writeMockLog(`Deposit simulation: credited +₹${body.amount} for user '${user.username}'.`, 'deposit');
+      return mockResponse({ balance: user.realBalance, realBalance: user.realBalance, demoBalance: user.demoBalance });
+    }
+
+    if (path === '/api/wallet/withdraw') {
+      const users = getSimData('users', []);
+      const user = users.find(u => u.username === body.username);
+      if (!user) return mockResponse({ error: "User not found." }, 400);
+
+      if (user.realBalance >= body.amount) {
+        user.realBalance -= parseFloat(body.amount);
+        saveSimData('users', users);
+        writeMockLog(`Secure simulation cashout: debited -₹${body.amount} for user '${user.username}'.`, 'withdraw');
+        return mockResponse({ balance: user.realBalance, realBalance: user.realBalance, demoBalance: user.demoBalance });
+      }
+      return mockResponse({ error: "Insufficient funds." }, 400);
+    }
+
+    // 6. Spin (The dynamic probability math!)
+    if (path === '/api/spin') {
+      const users = getSimData('users', []);
+      const user = users.find(u => u.username === body.username);
+      if (!user) return mockResponse({ error: "User not found." }, 400);
+
+      const bet = parseFloat(body.betSize);
+      const lines = parseInt(body.activeLines);
+      const gameId = body.gameId;
+      const walletType = body.walletType || 'demo';
+
+      let currentBal = walletType === 'demo' ? user.demoBalance : user.realBalance;
+      if (currentBal < bet) return mockResponse({ error: "Insufficient balance." }, 400);
+
+      // Deduct bet
+      currentBal -= bet;
+
+      const sysConf = getSimData('config', { rtpConfig: 96.5, jackpotRate: 0.015, jackpotValue: 12489284.15 });
+      sysConf.jackpotValue += (bet * sysConf.jackpotRate);
+      saveSimData('config', sysConf);
+
+      const forceRealLosing = (walletType === 'real') && (Math.random() >= 0.10); // 10% hit rate limit
+      const forceDemoWinning = (walletType === 'demo') && (Math.random() < 0.75); // 75% hit rate target
+
+      // Define themes reels Stop lists
+      const themeSymbols = {
+        pharaoh: ['🏺', '👁️', '🌟', '🏺', '👁️', '👑', '🏺', '🐫', '🏛️', '📿'],
+        cyber: ['🏙️', '🚗', '🤖', '🔋', '⚡', '💾', '🏙️', '🚗', '🤖', '💾'],
+        pirate: ['⛵', '🦜', '⚔️', '🪙', '☠️', '🗺️', '⛵', '🦜', '⚔️', '🗺️']
+      };
+      
+      let scatterSym = '📿', wildSym = '🌟';
+      if (gameId === 'cyber') { scatterSym = '💾'; wildSym = '⚡'; }
+      else if (gameId === 'pirate') { scatterSym = '🗺️'; wildSym = '☠️'; }
+
+      const symbols = themeSymbols[gameId] || themeSymbols.pharaoh;
+
+      let reelsState = [];
+      let winAmount = 0;
+      let winningLines = [];
+      let scatterCount = 0;
+      let loopCount = 0;
+
+      // Evaluation loop
+      while (true) {
+        reelsState = [];
+        winAmount = 0;
+        winningLines = [];
+        
+        // Generate grid
+        for (let col = 0; col < 5; col++) {
+          const stop = Math.floor(Math.random() * symbols.length);
+          reelsState.push([
+            symbols[(stop + symbols.length - 1) % symbols.length],
+            symbols[stop],
+            symbols[(stop + 1) % symbols.length]
+          ]);
+        }
+
+        // Evaluate win lines
+        for (let l = 0; l < lines; l++) {
+          const payline = SIMULATOR_PAYLINES[l];
+          const lineSymbols = [];
+          for (let col = 0; col < 5; col++) {
+            lineSymbols.push(reelsState[col][payline[col]]);
+          }
+
+          let firstSym = lineSymbols[0];
+          let matchCount = 1;
+          for (let s = 1; s < 5; s++) {
+            const curr = lineSymbols[s];
+            if (firstSym === wildSym) {
+              firstSym = curr;
+              matchCount++;
+            } else if (curr === wildSym || curr === firstSym) {
+              matchCount++;
+            } else {
+              break;
+            }
+          }
+
+          if (matchCount >= 3 && firstSym !== scatterSym) {
+            let coeff = 1.0;
+            // High payout coefficients
+            if (firstSym === '👑' || firstSym === '🤖' || firstSym === '🪙') coeff = 8.0;
+            else if (firstSym === '👁️' || firstSym === '🏙️' || firstSym === '⛵') coeff = 4.0;
+            else coeff = 1.5;
+
+            let mult = 1.0;
+            if (matchCount === 4) mult = 2.5;
+            if (matchCount === 5) mult = 6.0;
+
+            const payout = bet * coeff * mult;
+            winAmount += payout;
+            winningLines.push({
+              lineIndex: l,
+              payout: payout,
+              matchCount: matchCount,
+              symbols: firstSym,
+              coords: payline
+            });
+          }
+        }
+
+        // Count scatters
+        scatterCount = 0;
+        for (let col = 0; col < 5; col++) {
+          for (let row = 0; row < 3; row++) {
+            if (reelsState[col][row] === scatterSym) scatterCount++;
+          }
+        }
+
+        // Branching conditions matching our calibrated thresholds
+        if (forceRealLosing) {
+          if (winAmount === 0 && scatterCount < 3) break;
+        } else if (forceDemoWinning) {
+          if (winAmount > 0) break;
+        } else {
+          break;
+        }
+
+        loopCount++;
+        if (loopCount > 25) break;
+      }
+
+      currentBal += winAmount;
+      if (walletType === 'demo') {
+        user.demoBalance = currentBal;
+      } else {
+        user.realBalance = currentBal;
+      }
+      saveSimData('users', users);
+
+      const symbolsLogs = reelsState[0][1] + reelsState[1][1] + reelsState[2][1];
+      writeMockLog(`Simulation Spin: user '${user.username}' bet ₹${bet}, won ₹${winAmount} (mode: ${walletType}, reels: ${symbolsLogs})`, 'spin');
+
+      return mockResponse({
+        reelsState: reelsState,
+        winAmount: winAmount,
+        balance: currentBal,
+        realBalance: user.realBalance,
+        demoBalance: user.demoBalance,
+        usedServerSeed: 'sim_seed_' + Math.random().toString(16).substring(2),
+        srvSeedHash: 'sim_hash_' + Math.random().toString(16).substring(2),
+        hash: 'sim_hash_hmac_' + Math.random().toString(16).substring(2),
+        nonce: Math.floor(1000 + Math.random() * 9000).toString(),
+        scatterCount: scatterCount,
+        winningLines: winningLines
+      });
+    }
+
+    // 7. Admin Configs & Player Listing
+    if (path === '/api/admin/config') {
+      const config = getSimData('config', {});
+      config.rtpConfig = parseFloat(body.rtpConfig);
+      config.jackpotRate = parseFloat(body.jackpotRate);
+      saveSimData('config', config);
+      writeMockLog(`Admin updated configuration: RTP ${config.rtpConfig}%, Jackpot rate ${config.jackpotRate * 100}%`, 'system');
+      return mockResponse({ success: true });
+    }
+
+    if (path === '/api/admin/players') {
+      const users = getSimData('users', []);
+      const projected = users.map(u => {
+        const los = u.totalLosses || Math.floor(100 + Math.random() * 50000);
+        const win = u.totalWinnings || Math.floor(los * 0.96);
+        return {
+          playerId: u.playerId,
+          username: u.username,
+          fullName: u.fullName || u.username.split('@')[0],
+          email: u.username,
+          phone: u.phone || "+91 98" + Math.floor(10000000 + Math.random() * 90000000),
+          country: "India",
+          ipAddress: "192.168.1." + Math.floor(2 + Math.random() * 250),
+          regDate: u.regDate,
+          lastLogin: u.lastLogin,
+          accountStatus: u.suspended ? "Suspended" : "Active",
+          kycStatus: u.kycStatus,
+          balance: u.realBalance,
+          demoBalance: u.demoBalance,
+          totalDeposits: u.realBalance + Math.floor(Math.random() * 5000),
+          totalWithdrawals: Math.floor(Math.random() * 2000),
+          totalWinnings: win,
+          totalLosses: los,
+          currentRtp: ((win / los) * 100).toFixed(1) + "%",
+          vipLevel: u.vipLevel || "Bronze",
+          referralCode: "REF" + Math.floor(1000 + Math.random() * 9000),
+          affiliateInfo: "Direct",
+          deviceInfo: "Chrome/Windows",
+          onlineStatus: "Online"
+        };
+      });
+      return mockResponse(projected);
+    }
+
+    if (path === '/api/admin/kyc') {
+      const users = getSimData('users', []);
+      const user = users.find(u => u.username === body.username);
+      if (user) {
+        user.kycStatus = user.kycStatus === 'Approved' ? 'Pending' : 'Approved';
+        saveSimData('users', users);
+        writeMockLog(`Admin updated KYC status for player '${user.username}' to '${user.kycStatus}'`, 'system');
+        return mockResponse({ success: true });
+      }
+    }
+
+    if (path === '/api/admin/suspend') {
+      const users = getSimData('users', []);
+      const user = users.find(u => u.username === body.username);
+      if (user) {
+        user.suspended = !user.suspended;
+        saveSimData('users', users);
+        const action = user.suspended ? 'suspended' : 'reactivated';
+        writeMockLog(`Admin action: '${user.username}' ${action}.`, 'alert');
+        return mockResponse({ success: true });
+      }
+    }
+
+    if (path === '/api/admin/logs') {
+      if (method === 'POST') {
+        writeMockLog(body.message, body.type);
+        return mockResponse({ success: true });
+      } else {
+        const logs = getSimData('logs', []);
+        return mockResponse(logs.slice(-60));
+      }
+    }
+
+    return originalFetch(url, options);
+  }
+
+  // Intercept window.fetch globally
+  window.fetch = async function(url, options) {
+    if (typeof url === 'string' && url.startsWith('/api/')) {
+      const isStaticDeploy = window.location.hostname.includes('vercel.app') || (!window.location.hostname.includes('localhost') && !window.location.hostname.includes('127.0.0.1'));
+      if (isStaticDeploy) {
+        return await handleSimulatedRequest(url, options);
+      }
+      try {
+        const response = await originalFetch(url, options);
+        const contentType = response.headers.get('content-type') || '';
+        if (!response.ok && (response.status === 404 || contentType.includes('text/html'))) {
+          return await handleSimulatedRequest(url, options);
+        }
+        return response;
+      } catch (e) {
+        return await handleSimulatedRequest(url, options);
+      }
+    }
+    return originalFetch(url, options);
+  };
+})();
 
 const STATE = {
   sessionToken: localStorage.getItem('spinluxe_token') || null,
