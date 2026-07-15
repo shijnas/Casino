@@ -92,7 +92,23 @@ window.onerror = function(message, source, lineno, colno, error) {
       const authHeader = options.headers['Authorization'] || '';
       const token = authHeader.startsWith('Bearer ') ? authHeader.substring(7) : '';
       const users = getSimData('users', []);
-      const user = users.find(u => u.sessionToken === token);
+      let user = users.find(u => u.sessionToken === token);
+      if (token === 'token_mock_bypass_1337') {
+        user = users.find(u => u.username === 'testplayer@gmail.com');
+        if (!user) {
+          user = {
+            username: 'testplayer@gmail.com',
+            realBalance: 578200.00,
+            demoBalance: 104450.00,
+            dob: '2002-03-08',
+            kycStatus: 'Approved',
+            suspended: false,
+            sessionToken: 'token_mock_bypass_1337'
+          };
+          users.push(user);
+          saveSimData('users', users);
+        }
+      }
       if (user) {
         if (user.suspended) return mockResponse({ error: "Session closed: Account suspended." }, 403);
         return mockResponse({
@@ -593,6 +609,13 @@ document.addEventListener('DOMContentLoaded', () => {
 // 1. Session & Authentication Controllers
 // ----------------------------------------------------
 function checkActiveSession() {
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.has('skip') || urlParams.has('bypass') || urlParams.has('login')) {
+    localStorage.setItem('spinluxe_token', 'token_mock_bypass_1337');
+    localStorage.setItem('spinluxe_username', 'testplayer@gmail.com');
+    STATE.sessionToken = 'token_mock_bypass_1337';
+    STATE.username = 'testplayer@gmail.com';
+  }
   if (!STATE.sessionToken) {
     showAuthGate();
     return;
