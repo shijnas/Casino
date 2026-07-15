@@ -1,0 +1,999 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SpinLuxe Casino - Regulated Online Slots Platform</title>
+  <meta name="description" content="Provably fair regulated real-money slot games with progressive jackpots, secure ledgers, and backoffice analytics.">
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,600&family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="index.css">
+  <!-- SHA256 script for Provably Fair checks -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js" integrity="sha512-E8QSvWZ0Tabx1JMz4yEQxo9S6CVD688cW9S0eYeTLYGIP5yXTDFa5GPCDhWlAJ2b7vC33rJCE/6Xm5X682lEeg==" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+</head>
+<body>
+
+  <!-- ============================================ -->
+  <!-- 1. KYC & GEOLOCATION GUARD GATE (Compliance) -->
+  <!-- ============================================ -->
+  <section class="gate-overlay" id="compliance-gate">
+    <div class="gate-card">
+      <div class="gate-logo">
+        <span class="gold-crown">👑</span>
+        <h1>SPINLUXE</h1>
+        <span class="gate-subtitle">REGULATED iGAMING PORTAL</span>
+      </div>
+
+      <div class="gate-warning-banner">
+        🛡️ Real-money play requires legal age and verified location coordinates.
+      </div>
+
+      <!-- Auth Switch Tabs -->
+      <div class="auth-tabs">
+        <button class="auth-tab active" id="tab-login-btn" onclick="switchAuthTab('login')">Sign In</button>
+        <button class="auth-tab" id="tab-register-btn" onclick="switchAuthTab('register')">Sign Up</button>
+      </div>
+
+      <div class="gate-error-banner hidden" id="auth-error">
+        Error message goes here.
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="gate-form">
+        <div class="form-group">
+          <label for="login-username">Username*</label>
+          <input type="text" id="login-username" required class="form-control" placeholder="Enter username">
+        </div>
+        <div class="form-group">
+          <label for="login-password">Password*</label>
+          <input type="password" id="login-password" required class="form-control" placeholder="••••••••">
+        </div>
+        <div class="form-group check-group">
+          <label class="toggle-switch-label">
+            <input type="checkbox" id="login-geo-check" required>
+            <span class="toggle-custom-slider"></span>
+            <span>Authorize GPS Geolocation Check*</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Authenticate & Play</button>
+        <div class="oauth-divider"><span>or</span></div>
+        <button type="button" class="btn btn-google btn-block" onclick="launchGoogleAuth()">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" class="google-icon">
+          Continue with Google
+        </button>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" class="gate-form hidden">
+        <div class="form-group">
+          <label for="reg-username">Choose Username*</label>
+          <input type="text" id="reg-username" required class="form-control" placeholder="Desired username">
+        </div>
+        <div class="form-group">
+          <label for="reg-password">Choose Password*</label>
+          <input type="password" id="reg-password" required class="form-control" placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label for="reg-dob">Date of Birth (Must be 21+)*</label>
+          <input type="date" id="reg-dob" required class="form-control">
+        </div>
+        <div class="form-group check-group">
+          <label class="toggle-switch-label">
+            <input type="checkbox" id="reg-geo-check" required>
+            <span class="toggle-custom-slider"></span>
+            <span>Authorize GPS Geolocation Check*</span>
+          </label>
+        </div>
+        <button type="submit" class="btn btn-primary btn-block">Verify & Create Account</button>
+        <div class="oauth-divider"><span>or</span></div>
+        <button type="button" class="btn btn-google btn-block" onclick="launchGoogleAuth()">
+          <img src="https://upload.wikimedia.org/wikipedia/commons/c/c1/Google_%22G%22_logo.svg" alt="Google" class="google-icon">
+          Continue with Google
+        </button>
+      </form>
+
+      <!-- Simulated Loading Area -->
+      <div class="gate-loading hidden" id="auth-pinging">
+        <div class="spinner"></div>
+        <p id="auth-ping-status">Authenticating secure nodes...</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- Google Complete Registration DOB Gate Modal -->
+  <section class="modal-backdrop hidden" id="google-dob-modal" style="z-index: 1100;">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h2>👑 SpinLuxe KYC Verification</h2>
+      </div>
+      <div class="modal-body">
+        <p style="margin-bottom: 20px; font-size: 0.9rem; color: var(--text-muted); line-height: 1.5;">
+          To complete your Google Sign Up, please verify your age. Real-money play requires players to be 21 or older.
+        </p>
+        <form id="google-dob-form">
+          <div class="form-group" style="text-align: left; margin-bottom: 20px;">
+            <label for="google-dob-input" style="display: block; margin-bottom: 8px; color: var(--text-muted); font-size: 0.85rem;">Date of Birth (Must be 21+)*</label>
+            <input type="date" id="google-dob-input" required class="form-control" style="width: 100%;">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block">Complete Verification</button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============================================ -->
+  <!-- MAIN LAYOUT (Appears after authentication) -->
+  <!-- ============================================ -->
+  <div class="app-layout hidden" id="app-workspace">
+    
+    <!-- Header Block -->
+    <header class="app-header">
+      <div class="header-container">
+        <!-- Logo -->
+        <a href="#" class="logo" id="header-logo-btn">
+          <span class="brand-title">👑 SPINLUXE</span>
+          <span class="brand-subtitle">REGULATED PORTAL</span>
+        </a>
+
+        <!-- Balance Indicator & Transaction actions -->
+        <div class="wallet-wrap">
+          <!-- Wallet Toggle Selector -->
+          <div class="wallet-selector-container" style="display: flex; background: rgba(0,0,0,0.45); border: 1px solid var(--border-dark); border-radius: 6px; padding: 2px; margin-right: 12px; height: 38px; align-items: center;">
+            <button id="wallet-mode-demo" class="wallet-mode-btn active" onclick="switchWalletMode('demo')" style="padding: 6px 12px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.2s;">
+              DEMO MODE
+            </button>
+            <button id="wallet-mode-real" class="wallet-mode-btn" onclick="switchWalletMode('real')" style="padding: 6px 12px; border-radius: 4px; font-size: 0.72rem; font-weight: 700; border: none; background: transparent; color: var(--text-muted); cursor: pointer; transition: all 0.2s;">
+              REAL MONEY
+            </button>
+          </div>
+
+          <div class="balance-box">
+            <span class="balance-label" id="balance-label">Demo Wallet Balance</span>
+            <span class="balance-val" id="ledger-balance">₹100,000.00</span>
+          </div>
+          <button class="btn btn-deposit" id="btn-deposit">Deposit</button>
+          <button class="btn btn-cashout" id="btn-withdraw">Cashout</button>
+        </div>
+
+        <!-- Navigation / Tab Toggles -->
+        <div class="header-nav">
+          <button class="nav-btn active" data-tab="lobby" id="btn-nav-lobby">Lobby</button>
+          <button class="nav-btn btn-nav-admin" data-tab="admin" id="btn-nav-admin">Backoffice Admin</button>
+        </div>
+      </div>
+    </header>
+
+    <!-- ============================================ -->
+    <!-- 2. PLAYER LOBBY VIEW -->
+    <!-- ============================================ -->
+    <main class="view-pane active" id="lobby-view">
+      
+      <!-- Progressive Jackpot Banner -->
+      <section class="jackpot-section">
+        <div class="jackpot-container">
+          <div class="jackpot-lights">
+            <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
+          </div>
+          <span class="jackpot-title">⭐ SYSTEM PROGRESSIVE JACKPOT ⭐</span>
+          <h2 class="jackpot-value" id="jackpot-counter">₹12,489,284.15</h2>
+          <p class="jackpot-info">Accumulating across all active slot titles live</p>
+        </div>
+      </section>
+
+      <!-- Grid of Slot Games -->
+      <section class="games-section">
+        <div class="section-container">
+          <div class="section-title">
+            <h2>Select Active Slot Title</h2>
+            <p>Certified GLI-19 math outcomes with provably fair seed parameters.</p>
+          </div>
+
+          <div class="games-grid">
+            
+            <!-- Slot Game 1 -->
+            <div class="game-card card-mystic">
+              <div class="game-img">
+                <span class="game-emoji">
+                  <svg viewBox="0 0 100 100">
+                    <defs>
+                      <linearGradient id="pyr-grad-lobby" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#FFD700" />
+                        <stop offset="50%" stop-color="#DAA520" />
+                        <stop offset="100%" stop-color="#8B6508" />
+                      </linearGradient>
+                    </defs>
+                    <polygon points="50,15 15,80 50,80" fill="url(#pyr-grad-lobby)" />
+                    <polygon points="50,15 50,80 85,80" fill="#B8860B" />
+                    <ellipse cx="50" cy="82" rx="40" ry="6" fill="#5c4308" />
+                    <line x1="32" y1="50" x2="68" y2="50" stroke="#3e2d05" stroke-width="1.5" />
+                    <line x1="24" y1="65" x2="76" y2="65" stroke="#3e2d05" stroke-width="1.5" />
+                  </svg>
+                </span>
+                <div class="game-overlay"></div>
+              </div>
+              <div class="game-details">
+                <h3>Pharaoh's Fortune</h3>
+                <p>5 Reels • 25 Paylines • Pyramid Bonus</p>
+                <div class="game-stats-row">
+                  <span>Target RTP: <strong class="rtp-stat-val">96.2%</strong></span>
+                  <span>Max Multiplier: <strong>5,000x</strong></span>
+                </div>
+                <button class="btn btn-primary btn-block btn-launch" data-game="pharaoh">Launch Game</button>
+              </div>
+            </div>
+
+            <!-- Slot Game 2 -->
+            <div class="game-card card-kundan">
+              <div class="game-img">
+                <span class="game-emoji">
+                  <svg viewBox="0 0 100 100">
+                    <defs>
+                      <linearGradient id="skyline-grad-lobby" x1="0%" y1="0%" x2="0%" y2="100%">
+                        <stop offset="0%" stop-color="#FF007F" />
+                        <stop offset="100%" stop-color="#00F0FF" />
+                      </linearGradient>
+                    </defs>
+                    <rect x="10" y="10" width="80" height="80" fill="url(#skyline-grad-lobby)" opacity="0.15" rx="8" />
+                    <rect x="20" y="35" width="16" height="50" fill="#0c0e14" stroke="#FF007F" stroke-width="1.5" />
+                    <rect x="42" y="20" width="20" height="65" fill="#07080c" stroke="#00F0FF" stroke-width="2" />
+                    <rect x="68" y="45" width="14" height="40" fill="#0c0e14" stroke="#FF007F" stroke-width="1.5" />
+                    <circle cx="48" cy="35" r="2" fill="#00F0FF" />
+                    <circle cx="56" cy="35" r="2" fill="#00F0FF" />
+                    <circle cx="48" cy="45" r="2" fill="#FF007F" />
+                    <circle cx="56" cy="45" r="2" fill="#FF007F" />
+                  </svg>
+                </span>
+                <div class="game-overlay"></div>
+              </div>
+              <div class="game-details">
+                <h3>Cyber Spin 2077</h3>
+                <p>5 Reels • 40 Paylines • Cyber Hack Bonus</p>
+                <div class="game-stats-row">
+                  <span>Target RTP: <strong class="rtp-stat-val">96.5%</strong></span>
+                  <span>Max Multiplier: <strong>10,000x</strong></span>
+                </div>
+                <button class="btn btn-primary btn-block btn-launch" data-game="cyber">Launch Game</button>
+              </div>
+            </div>
+
+            <!-- Slot Game 3 -->
+            <div class="game-card card-neon">
+              <div class="game-img">
+                <span class="game-emoji">
+                  <svg viewBox="0 0 100 100">
+                    <path d="M15,65 Q50,75 85,65 L78,80 L22,80 Z" fill="#3E2723" stroke="#271510" stroke-width="2" />
+                    <line x1="32" y1="20" x2="32" y2="65" stroke="#271510" stroke-width="3" />
+                    <line x1="55" y1="15" x2="55" y2="65" stroke="#271510" stroke-width="3.5" />
+                    <path d="M32,22 C18,35 18,50 32,55 Z" fill="#FFF" stroke="#ccc" stroke-width="1.5" />
+                    <path d="M55,18 C38,32 38,50 55,58 Z" fill="#111" stroke="#333" stroke-width="1.5" />
+                    <circle cx="45" cy="38" r="3" fill="#FFF" />
+                    <line x1="42" y1="42" x2="48" y2="42" stroke="#FFF" stroke-width="1.5" />
+                  </svg>
+                </span>
+                <div class="game-overlay"></div>
+              </div>
+              <div class="game-details">
+                <h3>Pirate's Treasure Quest</h3>
+                <p>5 Reels • 30 Paylines • Treasure Hunt Bonus</p>
+                <div class="game-stats-row">
+                  <span>Target RTP: <strong class="rtp-stat-val">96.0%</strong></span>
+                  <span>Max Multiplier: <strong>2,500x</strong></span>
+                </div>
+                <button class="btn btn-primary btn-block btn-launch" data-game="pirate">Launch Game</button>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- ============================================ -->
+    <!-- 3. GAME RUNNER VIEWPORT (Active Game Screen) -->
+    <!-- ============================================ -->
+    <main class="view-pane" id="game-runner-view">
+      <div class="game-runner-container">
+        
+        <!-- Game Runner Header (Back Button, Jackpot Counter) -->
+        <div class="game-runner-header">
+          <button class="btn btn-secondary btn-sm" id="btn-exit-game">&larr; Lobby</button>
+          <h2 id="runner-title">Mystic Forest Reels</h2>
+          <div class="runner-jackpot">
+            <span>Jackpot:</span>
+            <strong id="runner-jackpot-val">₹12,489,284.15</strong>
+          </div>
+        </div>
+
+        <!-- The Slot Reels Machine -->
+        <div class="slot-machine-cabinet">
+          <!-- Side Decorative Lights -->
+          <div class="cabinet-side light-left"></div>
+          
+          <div class="cabinet-screen">
+            <!-- Win Alert Banner Overlay -->
+            <div class="win-banner hidden" id="win-banner">
+              <h3 id="win-banner-title">BIG WIN!</h3>
+              <p id="win-banner-amount">₹0.00</p>
+            </div>
+
+            <!-- The Reels Grid Frame -->
+            <div class="reels-frame" id="reels-viewport">
+              <!-- Rendered dynamically by JS -->
+            </div>
+
+            <!-- Paylines SVG Overlay for animation lines -->
+            <svg class="paylines-overlay" id="paylines-svg" viewBox="0 0 800 400" preserveAspectRatio="none">
+              <!-- SVG path elements injected here dynamically on spin win -->
+            </svg>
+          </div>
+
+          <div class="cabinet-side light-right"></div>
+        </div>
+
+        <!-- Game Console Controls -->
+        <div class="slot-controls">
+          <!-- Bet Sizers -->
+          <div class="control-box">
+            <span class="ctrl-label">Bet Size</span>
+            <div class="btn-group">
+              <button class="btn-ctrl" onclick="adjustBet(-50)">&minus;</button>
+              <span class="ctrl-value" id="bet-value">₹100</span>
+              <button class="btn-ctrl" onclick="adjustBet(50)">&plus;</button>
+            </div>
+          </div>
+
+          <!-- Paylines Sizers -->
+          <div class="control-box">
+            <span class="ctrl-label">Active Lines</span>
+            <div class="btn-group">
+              <button class="btn-ctrl" id="btn-lines-dec" onclick="adjustLines(-1)">&minus;</button>
+              <span class="ctrl-value" id="lines-value">9</span>
+              <button class="btn-ctrl" id="btn-lines-inc" onclick="adjustLines(1)">&plus;</button>
+            </div>
+          </div>
+
+          <!-- Spin Action Buttons -->
+          <div class="spin-actions">
+            <label class="auto-checkbox">
+              <input type="checkbox" id="chk-autospin">
+              <span>Auto</span>
+            </label>
+            <button class="btn-spin" id="btn-spin-trigger">SPIN</button>
+          </div>
+
+          <!-- Win Display Box -->
+          <div class="control-box text-center">
+            <span class="ctrl-label">Last Win</span>
+            <span class="ctrl-value text-gold" id="win-value">₹0</span>
+          </div>
+        </div>
+
+        <!-- Compliance & Provably Fair Console panel -->
+        <div class="compliance-drawer">
+          <div class="drawer-header" id="toggle-compliance-drawer">
+            <span>🛡️ Provably Fair RNG Settings & Verification</span>
+            <span class="toggle-arrow">&#9656;</span>
+          </div>
+          
+          <div class="drawer-body hidden" id="compliance-drawer-body">
+            <div class="compliance-grid">
+              
+              <!-- Left: Inputs -->
+              <div class="comp-box">
+                <h4>Active Seed Parameters</h4>
+                <div class="form-group">
+                  <label for="client-seed">Client Seed (Modify before spin for fairness)*</label>
+                  <input type="text" id="client-seed" class="form-control code-font" value="spinluxe_random_client_seed_9284">
+                </div>
+                <div class="form-group">
+                  <label>Commitment Server Hash (SHA256 of Server Seed)</label>
+                  <div class="code-box text-truncate" id="srv-seed-hash">Generating Server Seed...</div>
+                  <small class="form-hint">Matches this spin's server seed. Verified after execution.</small>
+                </div>
+              </div>
+
+              <!-- Right: Mathematical formulas verification -->
+              <div class="comp-box">
+                <h4>Audit Result Verification</h4>
+                <div class="form-group">
+                  <label>Previous Server Seed (Revealed after spin)</label>
+                  <div class="code-box text-truncate" id="prev-srv-seed">No spin executed yet.</div>
+                </div>
+                <div class="form-group">
+                  <label>Cryptographic Combination Formula</label>
+                  <div class="code-box" id="calc-formula">
+                    HMAC_SHA256(ServerSeed, ClientSeed + Nonce)
+                  </div>
+                  <small class="form-hint">Modulo calculations map the hash directly to the reel indexes.</small>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <!-- ============================================ -->
+    <!-- 4. BACKOFFICE ADMIN VIEW -->
+    <!-- ============================================ -->
+    <main class="view-pane" id="admin-view">
+      <div class="ux-container admin-portal-wrap">
+        
+        <!-- Sidebar Navigation -->
+        <aside class="admin-sidebar">
+          <div class="sidebar-header">
+            <h3>🛡️ SpinLuxe Admin</h3>
+            <span>v2.4 Regulated Panel</span>
+          </div>
+          <nav class="admin-nav-menu">
+            <button class="admin-menu-btn" id="menu-btn-analytics" onclick="switchAdminPane('analytics')">📊 Dashboard & Analytics</button>
+            <button class="admin-menu-btn" id="menu-btn-games" onclick="switchAdminPane('games')">🎰 Game Management</button>
+            <button class="admin-menu-btn" id="menu-btn-rtp" onclick="switchAdminPane('rtp')">⚙️ RTP & Configs</button>
+            <button class="admin-menu-btn" id="menu-btn-promotions" onclick="switchAdminPane('promotions')">🎁 Promotions</button>
+            <button class="admin-menu-btn active" id="menu-btn-players" onclick="switchAdminPane('players')">👥 Player Management</button>
+            <button class="admin-menu-btn" id="menu-btn-logs" onclick="switchAdminPane('logs')">📜 Security Audit Logs</button>
+          </nav>
+        </aside>
+
+        <!-- Main Admin Content Area -->
+        <section class="admin-content-card">
+          
+          <!-- PANE 1: Analytics Dashboard -->
+          <div class="admin-pane hidden" id="pane-analytics">
+            <div class="pane-header">
+              <h2>Analytics & Performance Metrics</h2>
+              <p>Real-time GGR indexes, stress simulations, and conversion analytics.</p>
+            </div>
+            
+            <!-- Metrics widgets -->
+            <div class="admin-stats-grid">
+              <div class="stat-card">
+                <span class="stat-label">Total Simulated Volume</span>
+                <h3 id="stat-total-bets">₹0.00</h3>
+                <p>Spins bet transaction history</p>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Total Payouts Issued</span>
+                <h3 id="stat-total-wins">₹0.00</h3>
+                <p>Simulated credit transfers</p>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Simulated Gross Margin</span>
+                <h3 id="stat-revenue" class="text-gold">₹0.00</h3>
+                <p>House net profit margin</p>
+              </div>
+              <div class="stat-card">
+                <span class="stat-label">Concurrent Sessions</span>
+                <h3 id="stat-concurrency">1,024</h3>
+                <p>Simulated threads stress testing</p>
+              </div>
+            </div>
+
+            <!-- Additional Analytics details -->
+            <div class="analytics-sub-grid">
+              <div class="analytics-card">
+                <h4>Conversion Metrics</h4>
+                <div class="metric-row">
+                  <span>Spin-to-Deposit Rate</span>
+                  <span class="text-gold" style="font-weight: 700;">84.3%</span>
+                </div>
+                <div class="metric-row">
+                  <span>New Player Retention</span>
+                  <span class="text-gold" style="font-weight: 700;">67.8%</span>
+                </div>
+                <div class="metric-row">
+                  <span>Average Session Time</span>
+                  <span class="text-gold" style="font-weight: 700;">42 mins</span>
+                </div>
+              </div>
+              <div class="analytics-card">
+                <h4>Daily Revenue Trend (GGR)</h4>
+                <div class="mock-chart-container">
+                  <div class="mock-chart-bar" style="height: 40px;" data-label="Mon"></div>
+                  <div class="mock-chart-bar" style="height: 65px;" data-label="Tue"></div>
+                  <div class="mock-chart-bar" style="height: 50px;" data-label="Wed"></div>
+                  <div class="mock-chart-bar" style="height: 85px;" data-label="Thu"></div>
+                  <div class="mock-chart-bar" style="height: 90px;" data-label="Fri"></div>
+                  <div class="mock-chart-bar" style="height: 110px;" data-label="Sat"></div>
+                  <div class="mock-chart-bar" style="height: 135px;" data-label="Sun"></div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PANE 2: Game Management -->
+          <div class="admin-pane hidden" id="pane-games">
+            <div class="pane-header">
+              <h2>Game Management</h2>
+              <p>Enable/disable slot titles, configure reel limits, and deploy new slot assets.</p>
+            </div>
+            
+            <div class="games-mgmt-list" id="games-mgmt-list">
+              <!-- Pharaoh -->
+              <div class="mgmt-game-card">
+                <div class="game-info">
+                  <span style="font-size: 1.8rem; margin-right: 12px;">🏛️</span>
+                  <div>
+                    <h4>Pharaoh's Fortune</h4>
+                    <small>RTP: <span class="rtp-stat-val">96.2%</span> | Volatility: Medium | Reels: 5</small>
+                  </div>
+                </div>
+                <div class="game-actions">
+                  <button class="btn btn-secondary btn-sm" id="toggle-game-pharaoh" onclick="toggleGameStatus('pharaoh')">Disable</button>
+                </div>
+              </div>
+              <!-- Cyber -->
+              <div class="mgmt-game-card">
+                <div class="game-info">
+                  <span style="font-size: 1.8rem; margin-right: 12px;">🌆</span>
+                  <div>
+                    <h4>Cyber Spin 2077</h4>
+                    <small>RTP: <span class="rtp-stat-val">96.5%</span> | Volatility: High | Reels: 5</small>
+                  </div>
+                </div>
+                <div class="game-actions">
+                  <button class="btn btn-secondary btn-sm" id="toggle-game-cyber" onclick="toggleGameStatus('cyber')">Disable</button>
+                </div>
+              </div>
+              <!-- Pirate -->
+              <div class="mgmt-game-card">
+                <div class="game-info">
+                  <span style="font-size: 1.8rem; margin-right: 12px;">⛵</span>
+                  <div>
+                    <h4>Pirate's Treasure Quest</h4>
+                    <small>RTP: <span class="rtp-stat-val">96.0%</span> | Volatility: Medium-High | Reels: 5</small>
+                  </div>
+                </div>
+                <div class="game-actions">
+                  <button class="btn btn-secondary btn-sm" id="toggle-game-pirate" onclick="toggleGameStatus('pirate')">Disable</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Create New Slot Game Form -->
+            <div class="admin-card mt-3">
+              <h3>➕ Add New Slot Game</h3>
+              <form id="add-game-form" onsubmit="createNewGame(event)" style="display: flex; flex-direction: column; gap: 16px; margin-top: 14px;">
+                <div style="display: flex; gap: 16px;">
+                  <div class="form-group" style="flex: 1;">
+                    <label for="new-game-id">Game ID (unique key)*</label>
+                    <input type="text" id="new-game-id" required class="form-control" placeholder="e.g. vegas">
+                  </div>
+                  <div class="form-group" style="flex: 1;">
+                    <label for="new-game-name">Game Display Name*</label>
+                    <input type="text" id="new-game-name" required class="form-control" placeholder="e.g. Vegas Jackpot">
+                  </div>
+                </div>
+                <div style="display: flex; gap: 16px;">
+                  <div class="form-group" style="flex: 1;">
+                    <label for="new-game-emoji">Visual Icon (Emoji)*</label>
+                    <input type="text" id="new-game-emoji" required class="form-control" placeholder="e.g. 🎰">
+                  </div>
+                  <div class="form-group" style="flex: 1;">
+                    <label for="new-game-vol">Volatility Level*</label>
+                    <select id="new-game-vol" class="form-control">
+                      <option value="Low (1.5x)">Low (1.5x)</option>
+                      <option value="Medium (4.0x)">Medium (4.0x)</option>
+                      <option value="High (8.0x)">High (8.0x)</option>
+                    </select>
+                  </div>
+                </div>
+                <button type="submit" class="btn btn-primary">Create & Register Slot Game</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- PANE 3: RTP & Volatility Configurations -->
+          <div class="admin-pane hidden" id="pane-rtp">
+            <div class="pane-header">
+              <h2>RTP & Volatility Configurations</h2>
+              <p>Configure Return-to-Player percentages, jackpot contribution ratios, and volatility modulations.</p>
+            </div>
+            
+            <div class="config-sliders-wrap">
+              <div class="slider-group">
+                <div class="slider-header">
+                  <label for="rtp-slider">General Payout index (RTP %)</label>
+                  <span class="slider-val" id="rtp-slider-val">96.5%</span>
+                </div>
+                <input type="range" id="rtp-slider" min="92" max="98" step="0.5" value="96.5" class="range-slider">
+                <span class="slider-hint">Standard regulatory limits: Min 92%, Max 98%.</span>
+              </div>
+
+              <div class="slider-group border-top" style="margin-top: 20px; padding-top: 20px;">
+                <div class="slider-header">
+                  <label for="jackpot-slider">Jackpot Contribution Rate</label>
+                  <span class="slider-val" id="jackpot-slider-val">1.5%</span>
+                </div>
+                <input type="range" id="jackpot-slider" min="0.5" max="3.0" step="0.1" value="1.5" class="range-slider">
+                <span class="slider-hint">Deducted from spin bets to accumulate progressive jackpots.</span>
+              </div>
+
+              <div class="slider-group border-top" style="margin-top: 20px; padding-top: 20px;">
+                <div class="slider-header">
+                  <label for="volatility-modifier">RTP Volatility Mode</label>
+                </div>
+                <select id="volatility-modifier" class="form-control" style="margin-top: 8px;">
+                  <option value="normal" selected>Normal Distribution (balanced wins)</option>
+                  <option value="high">High Variance Mode (large payouts, high dry spells)</option>
+                  <option value="low">Low Variance Mode (frequent small payouts)</option>
+                </select>
+                <span class="slider-hint">Adjusts math reels random weight mappings in server calculations.</span>
+              </div>
+
+              <button class="btn btn-primary btn-block mt-3" id="btn-apply-configs">Commit Configuration Changes</button>
+            </div>
+          </div>
+
+          <!-- PANE 4: Promotions Console -->
+          <div class="admin-pane hidden" id="pane-promotions">
+            <div class="pane-header">
+              <h2>Promotions & Marketing Manager</h2>
+              <p>Inject free spins, activate deposit incentives, and configure seasonal campaign rules.</p>
+            </div>
+            
+            <div class="admin-stats-grid">
+              <div class="stat-card" style="cursor: pointer; border-color: var(--gold-primary);" id="promo-welcome-card" onclick="togglePromoCard('welcome')">
+                <span class="stat-label">100% Welcome Match</span>
+                <h3 id="promo-welcome-status">ACTIVE</h3>
+                <p>Applies to new user card deposits</p>
+              </div>
+              <div class="stat-card" style="cursor: pointer;" id="promo-cashback-card" onclick="togglePromoCard('cashback')">
+                <span class="stat-label">Weekly Cashback</span>
+                <h3 id="promo-cashback-status" class="text-muted">DISABLED</h3>
+                <p>10% cashback refund on net losses</p>
+              </div>
+            </div>
+
+            <!-- Free Spins Injector -->
+            <div class="admin-card mt-3">
+              <h3>🎁 Free Spins Injector</h3>
+              <form id="free-spins-form" onsubmit="injectFreeSpins(event)" style="display: flex; flex-direction: column; gap: 16px; margin-top: 14px;">
+                <div class="form-group">
+                  <label for="promo-target-user">Target Player Username / Email*</label>
+                  <input type="text" id="promo-target-user" required class="form-control" placeholder="e.g. ysharma@gmail.com">
+                </div>
+                <div class="form-group">
+                  <label for="promo-spins-count">Spins Quantity*</label>
+                  <select id="promo-spins-count" class="form-control">
+                    <option value="10">10 Free Spins</option>
+                    <option value="25" selected>25 Free Spins</option>
+                    <option value="50">50 Free Spins</option>
+                  </select>
+                </div>
+                <button type="submit" class="btn btn-primary">Inject Promotion Bonus</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- PANE 5: Player Management -->
+          <div class="admin-pane active" id="pane-players">
+            <div class="pane-header">
+              <h2>Player Accounts & Registry Management</h2>
+              <p>Adjust user ledger balances, trigger document KYC status modifications, and suspend accounts.</p>
+            </div>
+            
+            <div style="overflow-x: auto;">
+              <table class="player-mgmt-table" style="min-width: 2200px;">
+                <thead>
+                  <tr>
+                    <th>Player ID</th>
+                    <th>Username</th>
+                    <th>Full Name</th>
+                    <th>Email Address</th>
+                    <th>Phone Number</th>
+                    <th>Country</th>
+                    <th>IP Address</th>
+                    <th>Registration Date</th>
+                    <th>Last Login</th>
+                    <th>Account Status</th>
+                    <th>KYC Status</th>
+                    <th>Wallet Balance (Real)</th>
+                    <th>Wallet Balance (Demo)</th>
+                    <th>Total Deposits</th>
+                    <th>Total Withdrawals</th>
+                    <th>Total Winnings</th>
+                    <th>Total Losses</th>
+                    <th>Current RTP</th>
+                    <th>VIP Level</th>
+                    <th>Referral Code</th>
+                    <th>Affiliate Info</th>
+                    <th>Device Info</th>
+                    <th>Online Status</th>
+                    <th>Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="player-table-body">
+                  <!-- User accounts rendered dynamically -->
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Wallet adjustments form -->
+            <div class="admin-card mt-3">
+              <h3>💰 Administrative Wallet Adjustment</h3>
+              <form id="wallet-adjust-form" onsubmit="adjustPlayerWallet(event)" style="display: flex; flex-direction: column; gap: 16px; margin-top: 14px;">
+                <div style="display: flex; gap: 16px;">
+                  <div class="form-group" style="flex: 1;">
+                    <label for="adj-username">Player Email Address*</label>
+                    <input type="text" id="adj-username" required class="form-control" placeholder="ysharma@gmail.com">
+                  </div>
+                  <div class="form-group" style="flex: 1;">
+                    <label for="adj-action">Adjustment Type*</label>
+                    <select id="adj-action" class="form-control">
+                      <option value="credit">Credit Balance (+)</option>
+                      <option value="debit">Debit Balance (-)</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="form-group">
+                  <label for="adj-amount">Amount (₹)*</label>
+                  <input type="number" id="adj-amount" required class="form-control" placeholder="1000" min="10">
+                </div>
+                <button type="submit" class="btn btn-primary">Execute Financial Adjustment</button>
+              </form>
+            </div>
+          </div>
+
+          <!-- PANE 6: Security Audit Logs -->
+          <div class="admin-pane hidden" id="pane-logs">
+            <div class="pane-header" style="display: flex; justify-content: space-between; align-items: center;">
+              <div>
+                <h2>Live Security Audit Logs</h2>
+                <p>Immutable append-only ledger tracking spins, auth actions, and wallet ledger updates.</p>
+              </div>
+              <button class="btn btn-secondary btn-sm" id="btn-clear-logs" style="margin-left: 20px;">Clear Logs</button>
+            </div>
+            
+            <div class="audit-log-terminal" id="audit-log-box" style="height: 350px;">
+              <div class="terminal-line system-line">[SYSTEM] Initializing audit hooks. Cryptographic secure ports binding...</div>
+              <div class="terminal-line system-line">[SYSTEM] Geolocation restriction filters armed (Country: IN, Status: OK).</div>
+              <div class="terminal-line system-line">[SYSTEM] Progressive Jackpot Accumulator active (Base: ₹12,000,000.00).</div>
+              <!-- Log entries appended here live by JS -->
+            </div>
+          </div>
+
+        </section>
+
+      </div>
+    </main>
+
+  </div>
+
+  <!-- Deposit Simulator Modal -->
+  <div class="modal-backdrop hidden" id="deposit-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💰 SpinLuxe Secure Deposit</h3>
+        <button class="close-modal-btn" onclick="closeModal('deposit-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <!-- Payment Tabs -->
+        <div class="payment-tabs">
+          <button class="pay-tab active" id="dep-tab-card" onclick="switchPayMethod('deposit', 'card')">💳 Card (Stripe)</button>
+          <button class="pay-tab" id="dep-tab-ewallet" onclick="switchPayMethod('deposit', 'ewallet')">📱 E-Wallet</button>
+          <button class="pay-tab" id="dep-tab-crypto" onclick="switchPayMethod('deposit', 'crypto')">🪙 Crypto</button>
+        </div>
+
+        <div class="gate-error-banner hidden" id="dep-error">Error goes here</div>
+
+        <!-- Card Form -->
+        <form id="dep-form-card" class="pay-form">
+          <div class="form-group mt-3">
+            <label for="dep-card-num">Card Number (Visa/MasterCard)*</label>
+            <input type="text" id="dep-card-num" required class="form-control" placeholder="4111 2222 3333 4444" maxlength="19">
+          </div>
+          <div style="display: flex; gap: 16px; margin-top: 12px;">
+            <div class="form-group" style="flex: 1;">
+              <label for="dep-card-exp">Expiry Date*</label>
+              <input type="text" id="dep-card-exp" required class="form-control" placeholder="MM/YY" maxlength="5">
+            </div>
+            <div class="form-group" style="flex: 1;">
+              <label for="dep-card-cvv">CVC/CVV*</label>
+              <input type="password" id="dep-card-cvv" required class="form-control" placeholder="•••" maxlength="4">
+            </div>
+          </div>
+          <div class="form-group mt-3">
+            <label for="dep-amount-card">Amount (₹)*</label>
+            <select id="dep-amount-card" class="form-control">
+              <option value="1000">₹1,000.00</option>
+              <option value="5000" selected>₹5,000.00</option>
+              <option value="10000">₹10,000.00</option>
+              <option value="50000">₹50,000.00</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-3">Authorize Credit Card</button>
+        </form>
+
+        <!-- E-Wallet Form -->
+        <form id="dep-form-ewallet" class="pay-form hidden">
+          <div class="form-group mt-3">
+            <label for="dep-ewallet-provider">Select Wallet Provider*</label>
+            <select id="dep-ewallet-provider" class="form-control">
+              <option value="PayPal">PayPal</option>
+              <option value="Skrill">Skrill (iGaming)</option>
+              <option value="Neteller">Neteller</option>
+            </select>
+          </div>
+          <div class="form-group mt-3">
+            <label for="dep-ewallet-email">Account Email Address*</label>
+            <input type="email" id="dep-ewallet-email" required class="form-control" placeholder="yourname@wallet.com">
+          </div>
+          <div class="form-group mt-3">
+            <label for="dep-amount-ewallet">Amount (₹)*</label>
+            <select id="dep-amount-ewallet" class="form-control">
+              <option value="1000">₹1,000.00</option>
+              <option value="5000" selected>₹5,000.00</option>
+              <option value="10000">₹10,000.00</option>
+              <option value="50000">₹50,000.00</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-3">Authorize E-Wallet Transfer</button>
+        </form>
+
+        <!-- Crypto Form -->
+        <form id="dep-form-crypto" class="pay-form hidden">
+          <div class="form-group mt-3">
+            <label for="dep-crypto-coin">Select Cryptocurrency*</label>
+            <select id="dep-crypto-coin" class="form-control" onchange="switchCryptoAddress()">
+              <option value="BTC">Bitcoin (BTC)</option>
+              <option value="ETH">Ethereum (ETH)</option>
+            </select>
+          </div>
+          <div class="form-group mt-3">
+            <label>Transfer Destination Address</label>
+            <div style="display: flex; gap: 8px;">
+              <input type="text" id="dep-crypto-address" readonly class="form-control" value="bc1qxy2kgdygjrsqtzq2n0yrf2493p83kkfjhx0wlh" style="font-family: monospace; font-size: 0.8rem; flex: 1;">
+              <button type="button" class="btn" style="background-color: var(--bg-obsidian-light); border: 1px solid var(--border-dark); color: #fff; padding: 0 12px;" onclick="copyCryptoAddress()">📋</button>
+            </div>
+          </div>
+          <div class="form-group mt-3">
+            <label for="dep-amount-crypto">Amount (₹)*</label>
+            <select id="dep-amount-crypto" class="form-control">
+              <option value="1000">₹1,000.00</option>
+              <option value="5000" selected>₹5,000.00</option>
+              <option value="10000">₹10,000.00</option>
+              <option value="50000">₹50,000.00</option>
+            </select>
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-3">Confirm Blockchain Send</button>
+        </form>
+
+        <!-- Loading / Progress Status Area -->
+        <div class="gate-loading hidden" id="dep-loading-area">
+          <div class="spinner"></div>
+          <p id="dep-loading-status" style="font-size: 0.85rem; color: var(--text-muted);">Syncing secure nodes...</p>
+        </div>
+
+        <div class="compliance-footer-text">
+          🛡️ Real-time AML scan & Fraud Score tracking active.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Cashout Simulator Modal -->
+  <div class="modal-backdrop hidden" id="withdraw-modal">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>💰 SpinLuxe Secure Cashout</h3>
+        <button class="close-modal-btn" onclick="closeModal('withdraw-modal')">×</button>
+      </div>
+      <div class="modal-body">
+        <!-- Payment Tabs -->
+        <div class="payment-tabs">
+          <button class="pay-tab active" id="wit-tab-card" onclick="switchPayMethod('withdraw', 'card')">💳 Card</button>
+          <button class="pay-tab" id="wit-tab-ewallet" onclick="switchPayMethod('withdraw', 'ewallet')">📱 E-Wallet</button>
+          <button class="pay-tab" id="wit-tab-crypto" onclick="switchPayMethod('withdraw', 'crypto')">🪙 Crypto</button>
+        </div>
+
+        <div class="gate-error-banner hidden" id="wit-error">Error goes here</div>
+
+        <!-- Card Form -->
+        <form id="wit-form-card" class="pay-form">
+          <div class="form-group mt-3">
+            <label for="wit-card-num">Card Number (Visa/MasterCard)*</label>
+            <input type="text" id="wit-card-num" required class="form-control" placeholder="4111 2222 3333 4444" maxlength="19">
+          </div>
+          <div class="form-group mt-3">
+            <label for="wit-card-holder">Cardholder Name*</label>
+            <input type="text" id="wit-card-holder" required class="form-control" placeholder="YASH SHARMA">
+          </div>
+          <div class="form-group mt-3">
+            <label for="wit-amount-card">Enter Cashout Amount (₹)*</label>
+            <input type="number" id="wit-amount-card" required class="form-control" value="2000" min="100">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-3">Authorize Card Cashout</button>
+        </form>
+
+        <!-- E-Wallet Form -->
+        <form id="wit-form-ewallet" class="pay-form hidden">
+          <div class="form-group mt-3">
+            <label for="wit-ewallet-provider">Select Wallet Provider*</label>
+            <select id="wit-ewallet-provider" class="form-control">
+              <option value="PayPal">PayPal</option>
+              <option value="Skrill">Skrill (iGaming)</option>
+              <option value="Neteller">Neteller</option>
+            </select>
+          </div>
+          <div class="form-group mt-3">
+            <label for="wit-ewallet-email">Wallet Account Email*</label>
+            <input type="email" id="wit-ewallet-email" required class="form-control" placeholder="yourname@wallet.com">
+          </div>
+          <div class="form-group mt-3">
+            <label for="wit-amount-ewallet">Enter Cashout Amount (₹)*</label>
+            <input type="number" id="wit-amount-ewallet" required class="form-control" value="2000" min="100">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-3">Request E-Wallet Transfer</button>
+        </form>
+
+        <!-- Crypto Form -->
+        <form id="wit-form-crypto" class="pay-form hidden">
+          <div class="form-group mt-3">
+            <label for="wit-crypto-coin">Select Cryptocurrency*</label>
+            <select id="wit-crypto-coin" class="form-control">
+              <option value="BTC">Bitcoin (BTC)</option>
+              <option value="ETH">Ethereum (ETH)</option>
+            </select>
+          </div>
+          <div class="form-group mt-3">
+            <label for="wit-crypto-address">Recipient Wallet Address*</label>
+            <input type="text" id="wit-crypto-address" required class="form-control" placeholder="Enter BTC or ETH address" style="font-family: monospace; font-size: 0.8rem;">
+          </div>
+          <div class="form-group mt-3">
+            <label for="wit-amount-crypto">Enter Cashout Amount (₹)*</label>
+            <input type="number" id="wit-amount-crypto" required class="form-control" value="2000" min="100">
+          </div>
+          <button type="submit" class="btn btn-primary btn-block mt-3">Initiate Blockchain Withdrawal</button>
+        </form>
+
+        <!-- Loading / Progress Status Area -->
+        <div class="gate-loading hidden" id="wit-loading-area">
+          <div class="spinner"></div>
+          <p id="wit-loading-status" style="font-size: 0.85rem; color: var(--text-muted);">Syncing secure nodes...</p>
+        </div>
+
+        <div class="compliance-footer-text">
+          🛡️ Compliance Lock: Cashouts over ₹50,000 trigger automated AML source evaluations.
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Bonus Picking Game Modal -->
+  <div class="modal-backdrop hidden" id="bonus-game-modal">
+    <div class="modal-card bonus-card">
+      <div class="modal-header text-center">
+        <h2 id="bonus-title">🎉 PYRAMID TREASURE BONUS 🎉</h2>
+      </div>
+      <div class="modal-body text-center">
+        <p class="bonus-intro" id="bonus-intro">Pick 3 treasures to reveal your prize multipliers! Accumulates instantly to balance ledger.</p>
+        
+        <div class="chests-grid">
+          <div class="chest-box" data-chest-index="0" onclick="pickChest(0)">🧳</div>
+          <div class="chest-box" data-chest-index="1" onclick="pickChest(1)">🧳</div>
+          <div class="chest-box" data-chest-index="2" onclick="pickChest(2)">🧳</div>
+          <div class="chest-box" data-chest-index="3" onclick="pickChest(3)">🧳</div>
+          <div class="chest-box" data-chest-index="4" onclick="pickChest(4)">🧳</div>
+          <div class="chest-box" data-chest-index="5" onclick="pickChest(5)">🧳</div>
+        </div>
+
+        <div class="bonus-results hidden" id="bonus-total-reveal">
+          <h3>Total Bonus Won: <strong class="text-gold" id="bonus-total-amount">₹0.00</strong></h3>
+          <button class="btn btn-primary mt-3" onclick="concludeBonusRound()">Collect Winnings</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notifications Toast -->
+  <div class="toast-notification hidden" id="toast">Notification text</div>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sign in - Google Accounts</title>
+  <style>
+    :root {
+      --text-main: #1f1f1f;
+      --text-sub: #5f6368;
+      --border-color: #dadce0;
+      --google-blue: #1a73e8;
+      --google-blue-hover: #1557b0;
+    }
+    
+    body {
+      font-family: 'Roboto', -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background-color: #f0f4f9;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+      margin: 0;
+      color: var(--text-main);
+    }
+
+    .card {
+      background: #ffffff;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      width: 450px;
+      padding: 40px;
+      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.05);
+      text-align: center;
+      position: relative;
+    }
+
+    .logo {
+      width: 75px;
+      margin-bottom: 16px;
+    }
+
+    h1 {
+      font-size: 24px;
+      font-weight: 400;
+      margin: 0 0 8px 0;
+      letter-spacing: -0.5px;
+    }
+
+    .sub {
+      color: var(--text-sub);
+      font-size: 16px;
+      margin: 0 0 28px 0;
+    }
+
+    .accounts-list {
+      text-align: left;
+      border-top: 1px solid var(--border-color);
+      margin-bottom: 24px;
+    }
+
+    .account-item {
+      display: flex;
+      align-items: center;
+      padding: 14px 16px;
+      border-bottom: 1px solid var(--border-color);
+      cursor: pointer;
+      transition: background-color 0.2s ease;
+    }
+
+    .account-item:hover {
+      background-color: #f7f8f9;
+    }
+
+    .avatar {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background-color: #e8f0fe;
+      color: var(--google-blue);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 16px;
+      margin-right: 12px;
+      overflow: hidden;
+    }
+
+    .avatar img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+
+    .details {
+      flex: 1;
+    }
+
+    .name {
+      font-weight: 500;
+      font-size: 14px;
+      margin-bottom: 2px;
+    }
+
+    .email {
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+
+    .custom-input-group {
+      display: none;
+      text-align: left;
+      margin-top: 16px;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .form-control {
+      width: 100%;
+      padding: 12px;
+      border: 1px solid var(--border-color);
+      border-radius: 4px;
+      font-size: 15px;
+      margin-bottom: 16px;
+      box-sizing: border-box;
+    }
+
+    .form-control:focus {
+      outline: none;
+      border-color: var(--google-blue);
+    }
+
+    .btn-submit {
+      background-color: var(--google-blue);
+      color: #ffffff;
+      padding: 10px 24px;
+      border: none;
+      border-radius: 4px;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      float: right;
+      transition: background-color 0.2s;
+    }
+
+    .btn-submit:hover {
+      background-color: var(--google-blue-hover);
+    }
+
+    .footer {
+      display: flex;
+      justify-content: space-between;
+      margin-top: 36px;
+      color: var(--text-sub);
+      font-size: 12px;
+    }
+
+    .footer a {
+      color: var(--text-sub);
+      text-decoration: none;
+      margin-left: 10px;
+    }
+
+    .footer a:hover {
+      color: var(--text-main);
+    }
+
+    /* Spinner */
+    .loading-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.9);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      border-radius: 8px;
+      z-index: 10;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.3s ease;
+    }
+
+    .loading-overlay.active {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .spinner {
+      border: 3px solid #f3f3f3;
+      border-top: 3px solid var(--google-blue);
+      border-radius: 50%;
+      width: 36px;
+      height: 36px;
+      animation: spin 1s linear infinite;
+      margin-bottom: 16px;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(-5px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card">
+    <div class="loading-overlay" id="loader">
+      <div class="spinner"></div>
+      <p id="loader-text" style="font-size: 14px; color: var(--text-sub);">Connecting to SpinLuxe...</p>
+    </div>
+
+    <img src="https://upload.wikimedia.org/wikipedia/commons/2/2f/Google_2015_logo.svg" alt="Google logo" class="logo">
+    <h1>Choose an account</h1>
+    <p class="sub">to continue to SpinLuxe Casino</p>
+
+    <div class="accounts-list">
+      <!-- Account 1 -->
+      <div class="account-item" onclick="selectAccount('Yash Sharma', 'ysharma@gmail.com', 'YS')">
+        <div class="avatar">YS</div>
+        <div class="details">
+          <div class="name">Yash Sharma</div>
+          <div class="email">ysharma@gmail.com</div>
+        </div>
+      </div>
+      
+      <!-- Account 2 -->
+      <div class="account-item" onclick="selectAccount('Test Player', 'testplayer@gmail.com', 'TP')">
+        <div class="avatar">TP</div>
+        <div class="details">
+          <div class="name">Test Player</div>
+          <div class="email">testplayer@gmail.com</div>
+        </div>
+      </div>
+
+      <!-- Account 3 -->
+      <div class="account-item" id="use-custom-btn" onclick="showCustomForm()">
+        <div class="avatar" style="font-size: 20px;">👤</div>
+        <div class="details">
+          <div class="name" style="color: var(--google-blue);">Use another account</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Custom Account Input Form -->
+    <div class="custom-input-group" id="custom-form">
+      <input type="text" id="custom-name" class="form-control" placeholder="Full name">
+      <input type="email" id="custom-email" class="form-control" placeholder="Google email address">
+      <button class="btn-submit" onclick="submitCustomAccount()">Continue</button>
+    </div>
+
+    <div class="footer">
+      <div>English (United States)</div>
+      <div>
+        <a href="#">Help</a>
+        <a href="#">Privacy</a>
+        <a href="#">Terms</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    function selectAccount(name, email, initials) {
+      document.getElementById('loader').classList.add('active');
+      document.getElementById('loader-text').textContent = `Signing in as ${name}...`;
+
+      setTimeout(() => {
+        // Build JWT-like Base64 Token
+        const payload = {
+          email: email,
+          name: name,
+          picture: `https://ui-avatars.com/api/?name=${encodeURIComponent(name)}&background=random`,
+          sub: 'google-' + Math.floor(Math.random() * 1000000)
+        };
+
+        const idToken = btoa(JSON.stringify(payload));
+        
+        // Post message back to parent window
+        if (window.opener) {
+          window.opener.postMessage({
+            type: 'GOOGLE_AUTH_SUCCESS',
+            token: idToken
+          }, '*');
+        }
+        window.close();
+      }, 1500);
+    }
+
+    function showCustomForm() {
+      document.getElementById('use-custom-btn').style.display = 'none';
+      document.getElementById('custom-form').style.display = 'block';
+    }
+
+    function submitCustomAccount() {
+      const name = document.getElementById('custom-name').value.trim();
+      const email = document.getElementById('custom-email').value.trim();
+
+      if (!name || !email) {
+        alert("Please enter both name and email.");
+        return;
+      }
+
+      if (!email.includes('@')) {
+        alert("Please enter a valid email address.");
+        return;
+      }
+
+      selectAccount(name, email, name.substring(0, 2).toUpperCase());
+    }
+  </script>
+</body>
+</html>

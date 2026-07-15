@@ -1,0 +1,11 @@
+﻿{
+    "username":  "testplayer@gmail.com",
+    "displayName":  "Test Player",
+    "dob":  "2002-03-08",
+    "authProvider":  "google",
+    "balance":  "aes256_enc_3537383230302E3030",
+    "kycStatus":  "Approved",
+    "suspended":  false,
+    "demoBalance":  "aes256_enc_3130343435302E3030",
+    "realBalance":  "aes256_enc_3537383230302E3030"
+}
